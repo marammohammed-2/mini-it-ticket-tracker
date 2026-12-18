@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>نظام طلبات الدعم الفني</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 750px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1 { text-align: center; color: #1e3a8a; }
+    form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
+    input { flex: 1; min-width: 160px; }
+    button { background: #1e3a8a; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: right; }
+    th { background: #f1f5f9; }
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; color: #fff; }
+    .High { background: #dc2626; } .Medium { background: #d97706; } .Low { background: #16a34a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>نظام طلبات الدعم الفني (IT Tickets)</h1>
+    <form id="ticketForm">
+      <input type="text" id="name" placeholder="اسم الموظف" required>
+      <input type="text" id="issue" placeholder="وصف المشكلة" required>
+      <select id="priority">
+        <option value="High">عالية</option>
+        <option value="Medium" selected>متوسطة</option>
+        <option value="Low">منخفضة</option>
+      </select>
+      <button type="submit">إضافة طلب</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الاسم</th>
+          <th>المشكلة</th>
+          <th>الأولوية</th>
+          <th>الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="ticketList"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const tickets = [
+      { id: 1, name: "أحمد العتيبي", issue: "انقطاع الاتصال بالشبكة في الدور الثاني", priority: "High", status: "جديد" },
+      { id: 2, name: "سارة محمد", issue: "نسيان كلمة المرور للبريد الإلكتروني", priority: "Medium", status: "قيد العمل" },
+      { id: 3, name: "خالد الحربي", issue: "طلب تثبيت برنامج Microsoft Teams", priority: "Low", status: "مكتمل" }
+    ];
+
+    const list = document.getElementById("ticketList");
+    function render() {
+      list.innerHTML = "";
+      tickets.forEach((t, i) => {
+        const pText = t.priority === "High" ? "عالية" : t.priority === "Medium" ? "متوسطة" : "منخفضة";
+        list.innerHTML += `<tr>
+          <td>${t.id}</td>
+          <td>${t.name}</td>
+          <td>${t.issue}</td>
+          <td><span class="badge ${t.priority}">${pText}</span></td>
+          <td><select onchange="tickets[${i}].status=this.value">
+            <option ${t.status==="جديد"?"selected":""}>جديد</option>
+            <option ${t.status==="قيد العمل"?"selected":""}>قيد العمل</option>
+            <option ${t.status==="مكتمل"?"selected":""}>مكتمل</option>
+          </select></td>
+        </tr>`;
+      });
+    }
+
+    document.getElementById("ticketForm").addEventListener("submit", e => {
+      e.preventDefault();
+      tickets.push({
+        id: tickets.length + 1,
+        name: document.getElementById("name").value,
+        issue: document.getElementById("issue").value,
+        priority: document.getElementById("priority").value,
+        status: "جديد"
+      });
+      e.target.reset();
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
